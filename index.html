@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Blockbuster for the Web</title>
+<title>Rewind King</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -169,6 +169,10 @@ header{justify-content:flex-end}
 footer{display:none!important}
 #wpinfo:empty{display:none}#wpinfo{text-align:center;user-select:text}
 *,*::before,*::after{font-family:"Times New Roman",Times,serif!important}
+#dl{position:fixed;left:12px;bottom:12px;z-index:6;width:220px;padding:8px;background:#2e2b48;color:#e8dcc0;border:1px solid #a8895a;border-radius:8px;font-size:13px}#dl[hidden]{display:none}#dl span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#dl progress{width:100%}
+#intro{position:fixed;inset:0;z-index:50;background:#000;color:#e8dcc0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:24px;text-align:center;font-size:20px;overflow:auto}
+#intro>*{margin:0;flex:none}#intro i{font-style:inherit;visibility:hidden}#intro h1{color:#ffb04a;font-size:clamp(30px,7vw,54px)}#intro .keys{font-size:15px;opacity:.75}
+
 </style>
 </head>
 <body>
@@ -178,12 +182,18 @@ footer{display:none!important}
 </header>
 <footer><p id="msg" role="status">put some videos in!! they dont get uploaded anywhere</p></footer>
 <div id="case" role="dialog" aria-labelledby="casename"><div id="spin" aria-hidden="true" style="flex:none;cursor:grab;touch-action:none"></div><h2 id="casename" style="margin:0;text-align:center"></h2><div id="eps"></div><div class="row"><button id="fix">Wrong cover? Rename</button><button id="shut">Close case</button></div><div class="row" id="fixrow" hidden><input id="right" aria-label="Correct show or movie name" style="padding:8px;font:inherit"><button id="save">Find cover</button></div></div>
-<div id="wp" class="panel" role="dialog" aria-label="watch party" hidden><h2>watch party</h2><button id="host">start a party</button><p>or join a friend</p><div class="row"><input id="code" aria-label="Party code" placeholder="party code" size="12"><button id="join">join</button></div><p id="wpinfo" role="status"></p><button id="wpshut">close</button></div>
+<div id="wp" class="panel" role="dialog" aria-label="watch party" hidden><h2>watch party</h2><button id="host">start a party</button><p>or join a friend</p><div class="row"><input id="code" aria-label="Party code" placeholder="party code" size="12"><button id="join">join</button></div><label><input type="checkbox" id="boost"> boosted performance</label><p style="font-size:13px;text-align:center">get a temporary copy of each tape as it’s picked up, instead of streaming it</p><p id="wpinfo" role="status"></p><button id="wpshut">close</button></div>
 <button id="gear" aria-label="Settings" title="Settings">⚙</button>
 <div id="settings" class="panel" role="dialog" aria-label="Settings" hidden><h2>settings</h2><details id="charbox" open><summary>character</summary><input id="me" aria-label="Your name" placeholder="your name"><div id="pick" class="row"></div></details><details><summary>tapes</summary><div id="tlist"></div></details><details><summary>posters</summary><div id="plist" style="display:flex;flex-direction:column;gap:8px"></div></details><small id="credits">covers: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> + Wikipedia<br>car: <a href="https://sketchfab.com/3d-models/subaru-legacy-b4-bm9-0a6a1b35bad848e4b6317b90f6dca9b7" target="_blank" rel="noopener">Subaru Legacy B4 (BM9)</a> by <a href="https://sketchfab.com/Car2022" target="_blank" rel="noopener">Mona x Supercars</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, restyled</small><button id="setshut">close</button></div>
 <button id="act" hidden></button><div id="fade"></div><div id="cross"></div><button id="prevep" hidden>P: previous episode</button><button id="nextep" hidden>N: next episode</button><button id="ctrls" hidden>F: player controls</button><button id="fwd" aria-label="Hold to walk forward">▲ walk</button>
 <div id="tv"><button id="quick"></button><div id="now"></div><div id="party" role="status"></div><div id="crt" hidden style="width:96vw;height:60%;touch-action:none;cursor:grab"></div><div id="bar"><button id="pp"></button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Skip to"><span id="time"></span><input id="vol" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume"></div><video id="v" playsinline preload="auto"></video>
 <div class="row"><button id="back">Back to the shelves</button><button id="crtbtn" aria-pressed="false">CRT mode</button><button id="full">Full screen</button><button id="rew">Rewind</button><button id="next">Next tape</button><button id="more" aria-expanded="false"></button><div id="menu" hidden><button id="del">remove tape</button></div></div></div>
+<div id="intro" role="dialog" aria-modal="true" aria-label="Welcome to Rewind King">
+<p>It’s Friday night.</p><p>The streetlight’s on, the car’s running, and one video store is still open.</p>
+<h1>Welcome to Rewind King.</h1>
+<p>Pick your tapes. Drive home. Put them on the stack.<br>Bring your friends.</p>
+<button id="enter">come on in</button></div>
+<div id="dl" hidden><span></span><progress max="1" value="0"></progress></div>
 <div id="vc" hidden><div id="seats"></div><button id="mic">join voice</button> <button id="mute" hidden>mute</button></div>
 <div id="ask" role="status" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -237,8 +247,8 @@ const post=new THREE.ShaderMaterial({depthTest:false,uniforms:{t:{value:null},re
 fragmentShader:`uniform sampler2D t;uniform vec2 res;uniform float dit;varying vec2 u;
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 void main(){vec2 px=floor(u*res);vec3 c=texture2D(t,u).rgb,g=vec3(0.);
-for(int i=0;i<16;i++){float a=float(i)*.785,r=i<8?3.:7.;vec4 s=texture2D(t,u+vec2(cos(a),sin(a))*r/res);g+=s.rgb*(1.-s.a);}
-c+=g*.09;float b=b2(px*.5)*.25+b2(px);c=floor(c*31.+mix(.5,b,dit))/31.;
+for(int i=0;i<8;i++){float a=float(i)*.785,r=mod(float(i),2.)<1.?3.:7.;vec4 s=texture2D(t,u+vec2(cos(a),sin(a))*r/res);g+=s.rgb*(1.-s.a);}
+c+=g*.18;float b=b2(px*.5)*.25+b2(px);c=floor(c*31.+mix(.5,b,dit))/31.;
 c*=1.-.05*mod(px.y,2.);vec2 v=u-.5;c*=1.-dot(v,v)*.45;gl_FragColor=vec4(c,1.);}`});
 qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
 function render(ren,scene,cam,over){const e=ren.domElement,h=Math.max(1,Math.round(Math.min(e.clientHeight,480)*set.renderScale)),w=Math.max(1,Math.round(h*e.clientWidth/e.clientHeight||h));
@@ -251,10 +261,25 @@ function render(ren,scene,cam,over){const e=ren.domElement,h=Math.max(1,Math.rou
 const k=document.createElement('canvas');k.width=k.height=1;const q=k.getContext('2d',{willReadFrequently:true});let at=0,base=new THREE.Color('#5a78ff');
 function tick(now,v){if(now-at>120){at=now;base.set('#5a78ff');if(v&&v.readyState>1&&!v.paused)try{q.drawImage(v,0,0,1,1);const d=q.getImageData(0,0,1,1).data;base.setRGB(.2+d[0]/280,.2+d[1]/280,.28+d[2]/280)}catch(e){}}
  U.uTv.value.copy(base).multiplyScalar(calm?1:.92+.08*Math.sin(now/90)*Math.sin(now/37))}
-return{set,mat,tex,hard,frus,pad,blob,keepA,render,tick}})();
+let last=0,slow=0,count=0;const api={speed:1};
+function watch(now){const dt=now-last;last=now;if(dt>250||document.hidden)return;count++;slow+=dt;if(count<60)return;
+ if(slow/count>30){if(set.renderScale>.5)set.renderScale-=.125;else if(api.speed>.6)api.speed-=.2}count=slow=0}
+(function loop_(now=0){requestAnimationFrame(loop_);watch(now)})();
+return Object.assign(api,{set,mat,tex,hard,frus,pad,blob,keepA,render,tick})})();
 </script>
 <script>
 // ==== ENVIRONMENT BUILDER ====
+// hundreds of separate pieces are slow to draw, so bake their colours in and fuse the ones that look alike
+function fuse(root,skip){const sets=new Map();
+ for(const m of [...root.children]){if(!m.isMesh||skip.includes(m))continue;const a=m.material,u=a.uniforms;m.updateMatrix();
+  const key=[m.position.x>150,a.map?.uuid,u?[u.uUnlit.value,u.uGlow.value,a.side]:[a.color.getHex(),a.opacity]].join();
+  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrix);const n=g.attributes.position.count;
+  let set=sets.get(key);if(!set)sets.set(key,set={mat:a,position:[],normal:[],uv:[],color:[]});
+  for(const [name,size] of [['position',3],['normal',3],['uv',2]]){const at=g.attributes[name];for(let i=0;i<n*size;i++)set[name].push(at?at.array[i]:0)}
+  if(u){const c=u.uCol.value,at=a.vertexColors&&g.attributes.color;for(let i=0;i<n;i++)set.color.push(c.r*(at?at.getX(i):1),c.g*(at?at.getY(i):1),c.b*(at?at.getZ(i):1))}
+  root.remove(m);m.geometry.dispose();g.dispose()}
+ for(const set of sets.values()){const g=new THREE.BufferGeometry(),a=set.mat;for(const [name,size] of [['position',3],['normal',3],['uv',2],['color',3]])if(set[name].length)g.setAttribute(name,new THREE.Float32BufferAttribute(set[name],size));
+  if(a.uniforms){a.uniforms.uCol.value.set(0xffffff);a.vertexColors=true;a.needsUpdate=true}root.add(new THREE.Mesh(g,a))}}
 const clockTex=PS1.tex(64,20,()=>{}),myPics={};
 function tickClock(){const g=clockTex.image.getContext('2d'),t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(t===clockTex.last)return;clockTex.last=t;
  g.fillStyle='#021';g.fillRect(0,0,64,20);g.fillStyle='#5fffd0';g.font='700 13px "Times New Roman",Times,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,32,11,62);clockTex.needsUpdate=true}
@@ -340,6 +365,7 @@ function buildWorld({land,screen,nUnits,empty,W,ROWS,FL,DOOR,HX,CAR,SEATS,vt}){
   for(const y of [.8,2.7,4.6])bx(.07,.34,.09,'#c89a3a',.07,y,-1.24);
   bx(1.1,.07,2,'#4a5a38',.85,.14,0,{map:grit})}
  sign('to the car',2,.55,HX-9.55,FL+6.15,10,'#eee3c8').rotation.y=Math.PI/2;
+ fuse(land,cushions);
  return{cushions,roomTv:big}}
 </script>
 <script>
@@ -469,7 +495,7 @@ function prev(){const n=upPrev();if(n){held=n;play(n)}}
 $('prevep').onclick=prev;
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&!e.target.matches('input:not([type=range]),select,textarea')&&!guest&&(away||$('tv').classList.contains('on')))prev()});
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&!e.target.matches('input:not([type=range]),select,textarea')&&!guest&&upNext()&&(away||$('tv').classList.contains('on')))next()});
-v.onended=()=>pile.length&&!guest?playStack():next();v.onerror=()=>{if(cur)$('now').textContent='This browser can’t play that file. MP4 or WebM works best.'};
+v.onended=()=>guest?0:pile.length&&!guest?playStack():next();v.onerror=()=>{if(cur)$('now').textContent='This browser can’t play that file. MP4 or WebM works best.'};
 $('next').onclick=next;$('full').onclick=()=>{if(document.fullscreenElement)return document.exitFullscreen();const el=$('tv');const f=el.requestFullscreen||el.webkitRequestFullscreen;f?f.call(el):v.webkitEnterFullscreen();};$('back').onclick=()=>away?$('tv').classList.remove('on'):close();$('rew').onclick=()=>{v.currentTime=0;v.play()};
 $('del').onclick=()=>{close();tapes=tapes.filter(t=>t!==cur);tx(s=>s.delete(cur.id));draw()};
 $('list').onchange=e=>{if(e.target.value!=='')play(tapes[e.target.value])};
@@ -518,7 +544,49 @@ $('add').onchange=async e=>{for(const f of e.target.files){const t={id:f.name+f.
 // watch party stuff (this was hard)
 let peer=null,guest=false,stream=null;const friends=new Set(),calls=new Map();
 const tell=t=>{$('party').textContent=t;$('wpinfo').textContent=t;say(t)};
-function send(id){if(!stream)return;calls.get(id)?.close();const call=peer.call(id,stream);calls.set(id,call);sharpen(call)}
+// ==== boosted performance: friends play their own temporary copy, kept in step with the host ====
+let boost=false;try{boost=localStorage.getItem('rewind-boost')==='1'}catch(e){}
+const copies=new Map(),wants=new Set();let asked=null,copyUrl='';
+const bar=(text,part)=>{$('dl').hidden=!text;if(text){$('dl').firstChild.textContent=text;$('dl').lastChild.value=part}};
+const hasCopy=id=>{const l=links.get(id);return !!(l&&l.boost&&cur&&l.has?.has(cur.id)&&!(typeof ext!=='undefined'&&ext))};
+function syncTo(l){if(cur&&l.open)l.send({sync:{id:cur.id,t:v.currentTime,paused:v.paused||v.ended,rate:v.playbackRate}})}
+const syncAll=()=>{if(!guest&&peer)links.forEach((l,id)=>{if(hasCopy(id))syncTo(l)})};
+['play','pause','seeked','ratechange'].forEach(e=>v.addEventListener(e,syncAll));
+function hearBoost(c,d){if(!d||typeof d!=='object')return false;
+ if(!guest){if('boost' in d){c.boost=!!d.boost;c.has??=new Set();if(!c.boost&&cur)send(c.peer);return true}
+  if(d.want){wants.add(String(d.want));return true}
+  if(d.have){(c.has??=new Set()).add(String(d.have));if(cur&&cur.id===d.have)send(c.peer);return true}
+  return false}
+ if(!d.sync)return false;const{id,t,paused,rate}=d.sync,blob=copies.get(id);if(!blob||!boost)return true;
+ if(v.srcObject||v.dataset.boost!==id){v.srcObject=null;URL.revokeObjectURL(copyUrl);v.src=copyUrl=URL.createObjectURL(blob);v.dataset.boost=id;cur=tapes.find(x=>x.id===id)||{id,name:'tape'};if(!away)$('tv').classList.add('on');$('now').textContent='Watch party (your own copy)'}
+ v.playbackRate=+rate||1;if(isFinite(t)&&Math.abs(v.currentTime-t)>.7)v.currentTime=t;
+ if(paused)v.pause();else if(v.paused)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});return true}
+// host: one file at a time to each friend, on its own connection so chat and movement don't lag
+async function sendFile(l,id,t){l.busy=true;try{
+  if(!l.pipe){l.pipe=peer.connect(id,{label:'file',serialization:'raw',reliable:true});await new Promise((ok,no)=>{l.pipe.on('open',ok);l.pipe.on('error',no);setTimeout(no,15000)})}
+  const pipe=l.pipe,dc=pipe.dataChannel,size=t.file.size;dc.bufferedAmountLowThreshold=1e6;pipe.send(JSON.stringify({id:t.id,name:t.name,size,type:t.file.type}));
+  for(let at=0;at<size&&l.boost&&pipe.open;at+=65536){pipe.send(await t.file.slice(at,at+65536).arrayBuffer());
+   if(dc.bufferedAmount>4e6)await new Promise(ok=>{dc.onbufferedamountlow=ok;dc.addEventListener('close',ok,{once:true})});
+   if(at%1048576===0)bar('sending '+tapeLabel(t),at/size)}
+  if(!l.boost){pipe.close();l.pipe=null}
+ }catch(e){l.pipe=null;l.boost=false;tell('Couldn’t send a copy. Streaming instead.')}l.busy=false;bar('')}
+// guest: collect the pieces. the browser throws the copy away when the page closes
+function getFile(pipe){if(pipe.label!=='file'||pipe.peer!=='rewind-'+room)return;let head=null,parts=[],held_=[],got=0,n=0;
+ pipe.on('data',d=>{if(typeof d==='string'){head=JSON.parse(d);parts=[];held_=[];got=n=0;return}if(!head)return;held_.push(d);got+=d.byteLength;
+  if(++n%128===0||got>=head.size){parts.push(new Blob(held_));held_=[]}
+  bar('downloading '+tapeLabel(head),got/head.size);
+  if(got>=head.size){copies.set(head.id,new Blob(parts,{type:head.type}));conn?.open&&conn.send({have:head.id});head=null;parts=[];bar('')}});
+ pipe.on('close',()=>bar(''))}
+function dropCopies(){copies.clear();wants.clear();asked=null;bar('');if(v.dataset.boost){v.pause();v.removeAttribute('src');v.load();delete v.dataset.boost;URL.revokeObjectURL(copyUrl)}}
+$('boost').checked=boost;$('boost').onchange=e=>{boost=e.target.checked;try{localStorage.setItem('rewind-boost',boost?'1':'0')}catch(x){}
+ if(guest&&conn?.open){conn.send({boost});asked=null;if(!boost){const playing=v.dataset.boost;dropCopies();if(playing)tell('Back to streaming. Waiting for the host.')}}};
+setInterval(()=>{if(!peer)return;
+ if(guest){if(boost&&conn?.open&&held&&held.id!==asked&&!copies.has(held.id)){asked=held.id;conn.send({want:held.id})}return}
+ links.forEach((l,id)=>{if(!l.boost||!l.open)return;if(hasCopy(id))syncTo(l);if(l.busy)return;
+  const next_=[cur?.id,held?.id,...wants,...pile.map(q=>q.id)].find(x=>x&&!l.has.has(x)&&tapes.some(t=>t.id===x&&t.file));
+  if(next_)sendFile(l,id,tapes.find(t=>t.id===next_))})},1500);
+function send(id){if(hasCopy(id)){calls.get(id)?.close();calls.delete(id);return syncTo(links.get(id))}
+ if(!stream)return;calls.get(id)?.close();const call=peer.call(id,stream);calls.set(id,call);sharpen(call)}
 // makes the party stream less blurry
 function sharpen(call){const pc=call.peerConnection;if(!pc)return;
  const go=()=>pc.getSenders().forEach(x=>{if(!x.track||x.track.kind!=='video')return;x.track.contentHint='detail';
@@ -527,7 +595,7 @@ function sharpen(call){const pc=call.peerConnection;if(!pc)return;
 function share(){if(!peer||guest)return;try{stream=(v.captureStream||v.mozCaptureStream).call(v)}catch(e){return tell('This browser can’t host. Try Chrome, Edge or Firefox.')}
  setTimeout(()=>friends.forEach(send),300)}
 v.addEventListener('playing',()=>{if(!guest&&peer&&v.dataset.sent!==v.src){v.dataset.sent=v.src;share()}});
-function leave(){if(guest)dropShelf();if(riding)getOut();voiceOff();links.clear();voices.clear();$('vc').hidden=true;room=conn=null;peer?.destroy();peer=null;guest=false;showPosters(saved);stream=null;friends.clear();calls.clear();if(v.srcObject)v.srcObject=null;delete v.dataset.sent;tell('');['rew','next','del'].forEach(i=>$(i).hidden=false)}
+function leave(){dropCopies();if(guest)dropShelf();if(riding)getOut();voiceOff();links.clear();voices.clear();$('vc').hidden=true;room=conn=null;peer?.destroy();peer=null;guest=false;showPosters(saved);stream=null;friends.clear();calls.clear();if(v.srcObject)v.srcObject=null;delete v.dataset.sent;tell('');['rew','next','del'].forEach(i=>$(i).hidden=false)}
 const failed=()=>tell('Couldn’t connect. Check the code and your internet. Parties only work in the downloaded file.');
 const rand=()=>Math.random().toString(36).slice(2,12);
 function hostParty(code){if(!window.Peer)return failed();leave();room=code;$('vc').hidden=false;peer=new Peer('rewind-'+code);peer.on('error',e=>e.type==='unavailable-id'?tell('Someone is already hosting this group. Use join instead.'):failed());
@@ -537,8 +605,8 @@ function hostParty(code){if(!window.Peer)return failed();leave();room=code;$('vc
 $('host').onclick=()=>{hostParty(rand().slice(0,6))};$('join').onclick=()=>{joinParty($('code').value)};
 $('wpbtn').onclick=()=>$('wp').hidden=false;$('wpshut').onclick=()=>$('wp').hidden=true;
 function joinParty(raw){const code=raw.trim().toLowerCase();if(!code||!window.Peer)return failed();leave();room=code;$('vc').hidden=false;v.pause();v.removeAttribute('src');cur=null;guest=true;if(away)travel(false);
- ['rew','next','del'].forEach(i=>$(i).hidden=true);$('now').textContent='Watch party';peer=new Peer();peer.on('error',failed);
- peer.on('open',()=>{const c=peer.connect('rewind-'+code);conn=c;c.on('data',d=>hear(c,d));c.on('open',()=>{tell('You’re in. Waiting for the host to press play.')});c.on('close',()=>{dropShelf();showPosters(saved);tell('The host left the party.')})});
+ ['rew','next','del'].forEach(i=>$(i).hidden=true);$('now').textContent='Watch party';peer=new Peer();peer.on('error',failed);peer.on('connection',getFile);
+ peer.on('open',()=>{const c=peer.connect('rewind-'+code);conn=c;c.on('data',d=>hear(c,d));c.on('open',()=>{c.send({boost});tell('You’re in. Waiting for the host to press play.')});c.on('close',()=>{dropCopies();dropShelf();showPosters(saved);tell('The host left the party.')})});
  peer.on('call',call=>{if(call.metadata&&call.metadata.voice)return ring(call);call.answer();call.on('stream',st=>{if(v.srcObject===st)return;v.srcObject=st;if(!away)$('tv').classList.add('on');tell('Watching with the host.');v.play().catch(()=>{v.muted=true;v.play().then(()=>tell('Unmute the video to hear it.'))})})})}
 // you and your watch party
 let room=null,conn=null;
@@ -546,6 +614,7 @@ let me={id:rand(),name:''};try{me=JSON.parse(localStorage.getItem('rewind-me'))|
 const keep=()=>{try{localStorage.setItem('rewind-me',JSON.stringify(me))}catch(e){}};keep();
 $('me').value=me.name;$('me').oninput=e=>{me.name=e.target.value.slice(0,30);keep()};
 function hear(c,d){
+if(hearBoost(c,d))return;
 if(d&&guest){if(d.shelf)return useShelf(d.shelf);if(Array.isArray(d.stack)){pile=d.stack.slice(0,30).map(q=>({id:String(q.id),label:String(q.label).slice(0,60)}));return drawStack()}}
 if(d&&!guest&&d.add)return addToStack(String(d.add),'friend');
 if(guest&&d&&d.drive){if(!away&&!drive){const sat=riding;riding=false;$('case').classList.remove('on');getIn(sat)}return}
@@ -788,7 +857,7 @@ async function loadCar(){
  cutDoor(car);startEngine(car);PS1.car=car;PS1.blob(car,0,.03,0,4.5,2.2);car.position.set(CAR.x,FL,CAR.z);scene.add(car);PS1.carReady=true;built=-1}
 loadCar().catch(e=>console.error('car model failed to load',e));
 // friends: low-poly 3D models. h = holding a tape, w = which way they look
-const mypos=()=>({x:me3.x,y:me3.y,z:me3.z,n:(me.name||'friend').slice(0,20),a:me.av,s:seatN,k:peer&&!guest?1:0,r:riding?1:0,h:held&&tapes.includes(held)?1:0,w:+yaw.toFixed(2)});
+const mypos=()=>({x:me3.x,y:me3.y,z:me3.z,n:(me.name||'friend').slice(0,20),a:me.av,s:seatN,k:peer&&!guest?1:0,r:riding?1:0,h:held&&tapes.includes(held)?1:0,w:+yaw.toFixed(2),c:duck>.5?1:0});
 function tag(q,talk){const key=q.n+talk+q.host;if(q.key===key)return;q.key=key;q.label.material.map?.dispose();
  q.label.material.map=PS1.tex(256,40,k=>{k.font='700 24px "Times New Roman",Times,serif';k.textAlign='center';k.lineWidth=5;k.strokeStyle='#160f22';const t=q.n+(talk?' )))':'');const x=q.host?144:128,max=q.host?200:250;k.strokeText(t,x,29,max);k.fillStyle=talk?'#ffe27a':'#fff';k.fillText(t,x,29,max);
  if(q.host){const l=x-Math.min(k.measureText(t).width,max)/2-32;k.beginPath();[[0,30],[0,8],[7,17],[13,4],[19,17],[26,8],[26,30]].forEach(([a,b],i)=>i?k.lineTo(l+a,b):k.moveTo(l+a,b));k.closePath();k.stroke();k.fillStyle='#ffc83a';k.fill()}});q.label.material.needsUpdate=true}
@@ -796,14 +865,14 @@ function place(id,d){if(!d||![d.x,d.y,d.z].every(isFinite))return;let q=pals.get
  if(q&&q.kind!==kind){unplace(q);pals.delete(id);q=null}
  if(!q){const rig=makeFriend(l),label=new THREE.Sprite(new THREE.SpriteMaterial(Object.assign({},PS1.keepA)));label.scale.set(3.2,.5,1);label.position.y=4.3;label.layers.set(1);rig.root.add(label);scene.add(rig.root);
   q={x:+d.x,z:+d.z,y:0,p:0,kind,rig,label,dir:0,shadow:PS1.blob(scene,d.x,FL,d.z,.75)};pals.set(id,q)}
- Object.assign(q,{tx:+d.x,ty:+d.y,tz:+d.z,n:String(d.n).slice(0,20),a:d.a,s:Number.isInteger(d.s)&&SEATS[d.s]?d.s:-1,carry:!!d.h,host:!!d.k,ride:!!d.r,look:Number.isFinite(d.w)?d.w+Math.PI:null,seen:performance.now()})}
+ Object.assign(q,{tx:+d.x,ty:+d.y,tz:+d.z,n:String(d.n).slice(0,20),a:d.a,s:Number.isInteger(d.s)&&SEATS[d.s]?d.s:-1,carry:!!d.h,host:!!d.k,ride:!!d.r,duck:!!d.c,look:Number.isFinite(d.w)?d.w+Math.PI:null,seen:performance.now()})}
 function unplace(q){for(const o of [q.rig.root,q.shadow]){scene.remove(o);o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}})}q.label.material.map?.dispose();q.label.material.dispose()}
 function drawPal(q,id,now){const dx=q.tx-q.x,dz=q.tz-q.z,far=Math.hypot(dx,dz)>40,go=far?1:.2;q.x+=dx*go;q.z+=dz*go;q.y+=(q.ty-q.y)*.4;const moving=!far&&Math.hypot(dx,dz)>.08,sit=q.s>=0,talk=talking3(id);
  if(moving)q.p+=Math.hypot(dx,dz)*go;
  const want=sit?Math.atan2(HX-q.x,-1-q.z):moving?Math.atan2(dx,dz):q.look??q.dir;q.dir+=Math.atan2(Math.sin(want-q.dir),Math.cos(want-q.dir))*.3;
- poseFriend(q.rig,{t:now,p:q.p,walk:moving,air:q.y>(q.x>150?0:carTop(q.x,q.z))+.1,sit,talk,carry:q.carry});tag(q,talk);
- const fwd_=sit?.45:0,x=q.x+Math.sin(q.dir)*fwd_,z=q.z+Math.cos(q.dir)*fwd_;q.rig.root.position.set(x,sit?FL-.16:FL+q.y+.05,z);q.rig.root.rotation.y=q.dir;
- q.rig.body.visible=q.shadow.visible=!q.ride;q.shadow.position.set(q.x,FL+(sit?1.06:q.x>150?.14:q.z<DOOR?.07:.02),q.z)}
+ poseFriend(q.rig,{t:now,p:q.p,walk:moving,air:q.y>carTop(q.x,q.z)+.1,sit,talk,carry:q.carry});tag(q,talk);
+ const fwd_=sit?.45:0,x=q.x+Math.sin(q.dir)*fwd_,z=q.z+Math.cos(q.dir)*fwd_;q.rig.root.position.set(x,sit?FL-.16:FL+q.y+.05,z);q.rig.root.rotation.y=q.dir;q.rig.root.scale.y=q.duck&&!sit?.7:1;
+ q.rig.body.visible=q.shadow.visible=!q.ride;q.shadow.position.set(q.x,FL+(sit?1.06:q.x>150?.14:q.z<DOOR?.07:.02),q.z);if(!sit&&q.x>150&&couchTop(q.x,q.z))q.shadow.position.y=FL+couchTop(q.x,q.z)+.03}
 function netHear(c,d){if(!guest&&d.pos){place(c.peer,d.pos);const q=pals.get(c.peer);if(q)q.last=d.pos;return true}
  if(guest&&Array.isArray(d.players)){d.players.slice(0,12).forEach(([id,x])=>peer&&id!==peer.id&&place(id,x));return true}return false}
 setInterval(()=>{for(const[id,q]of pals)if(performance.now()-q.seen>3000){unplace(q);pals.delete(id)}
@@ -841,11 +910,22 @@ function options(){aimed=null;aimSeat=-1;if(riding)return['get out',getOut];if(a
    return me3.x<HX-6?['go back to the car',()=>travel(false)]:null}
  if(Math.hypot(me3.x-CAR.x,me3.z-CAR.z)<5)return inParty()&&!hostHome()?['wait in the car',waitInCar]:['drive home',getIn];
  if(me3.z<DOOR){ray.setFromCamera({x:0,y:0},cam);const hit=ray.intersectObjects(stock.children)[0];if(hit&&hit.distance<10){aimed=hit.object;return['look at '+info(aimed.userData.eps[0]).show,()=>openCase(hit.object)]}}return null}
-const blocked=()=>!!drive||['tv','case'].some(i=>$(i).classList.contains('on'))||['settings','wp'].some(i=>!$(i).hidden);
+const blocked=()=>!!$('intro')||!!drive||['tv','case'].some(i=>$(i).classList.contains('on'))||['settings','wp'].some(i=>!$(i).hidden);
 $('ctrls').onclick=()=>{$('tv').classList.add('on');wake()};
 $('act').onclick=()=>{if(act&&act[1]&&!blocked())act[1]()};
-addEventListener('keydown',e=>{if(typing(e)||e.ctrlKey||e.metaKey||blocked())return;keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(me3.y<=(away?0:carTop(me3.x,me3.z))+.01)me3.vy=9}if(e.code==='KeyF'&&away&&(cur||v.srcObject))$('ctrls').click();if(e.code==='KeyE'){e.preventDefault();$('act').click()}if(e.code.startsWith('Arrow'))e.preventDefault()});
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();fwd=false});
+{let seen=false;try{seen=localStorage.getItem('rewind-seen2')==='1'}catch(e){}
+ if(seen)$('intro').remove();else{$('enter').onclick=()=>{try{localStorage.setItem('rewind-seen2','1')}catch(e){}$('intro')?.remove()};$('enter').focus();
+  // typewriter. the unwritten part is there but invisible, so lines don't shift as they fill in
+  const lines=[...$('intro').children].filter(el=>el.id!=='enter').map(el=>{el.style.whiteSpace='pre-line';const text=el.innerHTML.replace('<br>','\n'),done=document.createTextNode(''),rest=document.createElement('i');rest.textContent=text;el.replaceChildren(done,rest);return{text,done,rest}});
+  const show=(l,n)=>{l.done.data=l.text.slice(0,n);l.rest.textContent=l.text.slice(n)};let at=0,n=0,timer;
+  const finish=()=>{clearTimeout(timer);at=lines.length;lines.forEach(l=>show(l,l.text.length))};
+  function type(){const l=lines[at];if(!l||!$('intro'))return;show(l,++n);const end=n>=l.text.length,c=l.text[n-1];if(end){at++;n=0}timer=setTimeout(type,end?650:/[.,]/.test(c)?260:45)}
+  matchMedia('(prefers-reduced-motion:reduce)').matches?finish():type();$('intro').addEventListener('click',finish);
+  addEventListener('keydown',e=>{if(e.key==='Escape')$('enter').click()})}}
+const MOVES=/^(Control(Left|Right)|Shift(Left|Right)|Key[WASDC]|Arrow\w+|Space)$/;
+addEventListener('keydown',e=>{if(typing(e)||e.metaKey||blocked())return;if(e.ctrlKey){if(!MOVES.test(e.code))return;e.preventDefault()}keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(!e.repeat)jumpAt=performance.now()}if(e.code==='KeyF'&&away&&(cur||v.srcObject))$('ctrls').click();if(e.code==='KeyE'){e.preventDefault();$('act').click()}if(e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('beforeunload',e=>{if(keys.has('ControlLeft')||keys.has('ControlRight')){e.preventDefault();e.returnValue=''}});
+addEventListener('wheel',()=>{if(!blocked()&&locked())jumpAt=performance.now()},{passive:true});addEventListener('blur',()=>{keys.clear();fwd=false});
 const cv=ren.domElement;cv.style.touchAction='none';
 // mouse: click once to lock it, then just move to look. touch still drags
 const locked=()=>document.pointerLockElement===cv;
@@ -859,33 +939,55 @@ document.addEventListener('pointerlockchange',()=>{if(locked()){drag3=null;say('
 cv.onpointerup=e=>{if(drag3&&!drag3.mouse&&drag3.far<8){if(away){const r=cv.getBoundingClientRect(),i=seatN<0?seatAt({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2}):-1;if(i>=0)sit(i)}else if(me3.z<DOOR){const m=pick(e);if(m)openCase(m)}}drag3=null};cv.onpointercancel=()=>drag3=null;
 $('fwd').onpointerdown=e=>{e.preventDefault();fwd=true;$('fwd').setPointerCapture(e.pointerId)};$('fwd').onpointerup=$('fwd').onpointercancel=()=>fwd=false;
 // how high the car is under a spot (0 = open ground). front of the car is +x
-function carTop(x,z){const dx=x-CAR.x;if(!PS1.carReady||Math.abs(dx)>4.45||Math.abs(z-CAR.z)>1.85)return 0;
+// how high the couch is under a spot: cushions, backrests and arms can all be stood on
+function couchTop(x,z){const d=Math.abs(x-HX);if(d>5.75||z<2.6||z>9.85)return 0;
+ if(d>4.75)return z<3.1?(d>5.45?0:1.6):2.33;
+ if(z>9.35)return 2.1;if(z>8.8)return 2.33;
+ if(z<3.05)return d>3.75?1.6:0;
+ return d>2.95||z>7?1.04:0}
+function carTop(x,z){if(x>150)return couchTop(x,z);const dx=x-CAR.x;if(!PS1.carReady||Math.abs(dx)>4.45||Math.abs(z-CAR.z)>1.85)return 0;
  return dx>1.8?1.5:dx>1?2.05:dx>-1.9?2.65:dx>-2.8?2.1:1.6}
 function step(dx,dz){let x=me3.x+dx,z=me3.z+dz;
  if(away){x=Math.max(HX-9,Math.min(HX+9,x));z=Math.max(1,Math.min(13,z));
-  const solid=(x,z)=>{const d=Math.abs(x-HX);return d<5.8&&z>2.4&&z<10&&(d>2.9||z>7)};if(solid(x,z)&&!solid(me3.x,me3.z)){if(!solid(x,me3.z))z=me3.z;else if(!solid(me3.x,z))x=me3.x;else return}}
+ }
  else{const inside=me3.z<DOOR;if(Math.abs(z-DOOR)<.7||(z<DOOR)!==inside){if(Math.abs(x)>1.6){if(Math.abs(me3.z-DOOR)>=.7)z=me3.z;else x=me3.x}}
   x=Math.max(z<DOOR?-8.3:-14,Math.min(z<DOOR?right()-.7:Math.max(30,right()),x));z=Math.max(1.6,Math.min(34,z))}
  // the car is solid: you only get over it if your feet are high enough. slide along its sides
- const solid=(x,z)=>!away&&carTop(x,z)>Math.max(me3.y+.35,carTop(me3.x,me3.z));
+ const solid=(x,z)=>carTop(x,z)>Math.max(me3.y+.35,carTop(me3.x,me3.z));
  if(solid(x,z)){if(!solid(x,me3.z))z=me3.z;else if(!solid(me3.x,z))x=me3.x;else return}
  me3.x=x;me3.z=z}
-function move(dt){if(riding)return;const k=(...c)=>c.some(x=>keys.has(x))?1:0;yaw+=(k('ArrowLeft')-k('ArrowRight'))*2.2*dt;
- const f=fwd?1:k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),side=k('KeyD')-k('KeyA'),len=Math.hypot(f,side);
- if(len&&seatN>=0)stand();
- if(len){const sp=7*dt/len,sn=Math.sin(yaw),cs=Math.cos(yaw);step((-sn*f+cs*side)*sp,(-cs*f-sn*side)*sp)}
- if(seatN>=0)me3.vy=0;me3.vy-=25*dt;const floor=away?0:carTop(me3.x,me3.z);me3.y+=me3.vy*dt;if(me3.y<=floor){me3.y=floor;me3.vy=0}}
-(function loop(now=0){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;const tv=$('tv').classList.contains('on'),cs=$('case').classList.contains('on')&&model;
+// goldsrc-style movement: momentum, friction, air strafing and bunny hops
+const RUN=8,SPRINT=13,CROUCH=4,AIRCAP=1.3,TOPSPEED=24;let jumpAt=-1e9,duck=0,vx=0,vz=0;
+function push(wx,wz,wish,cap,accel,dt){const add=Math.min(wish,cap)-(vx*wx+vz*wz);if(add<=0)return;const a=Math.min(add,accel*wish*dt);vx+=a*wx;vz+=a*wz}
+function move(dt){if(riding){vx=vz=0;return}const k=(...c)=>c.some(x=>keys.has(x))?1:0;yaw+=(k('ArrowLeft')-k('ArrowRight'))*2.2*dt;
+ const f=fwd?1:k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),side=k('KeyD')-k('KeyA'),len=Math.hypot(f,side),down=k('ControlLeft','ControlRight','KeyC');
+ if((len||performance.now()-jumpAt<100)&&seatN>=0)stand();
+ if(seatN>=0){vx=vz=duck=me3.vy=0;return}
+ duck+=(down-duck)*Math.min(1,dt*14);
+ let floor=carTop(me3.x,me3.z),ground=me3.y<=floor+.05&&me3.vy<=0;
+ // a jump pressed just before landing still counts, and skips friction: that's the bunny hop
+ if(ground&&performance.now()-jumpAt<100){me3.vy=9;jumpAt=-1e9;ground=false}
+ if(ground){const sp=Math.hypot(vx,vz);if(sp){const slow=Math.max(0,sp-Math.max(sp,3)*7*dt)/sp;vx*=slow;vz*=slow}}
+ if(len){const sn=Math.sin(yaw),cs=Math.cos(yaw),wx=(-sn*f+cs*side)/len,wz=(-cs*f-sn*side)/len,wish=down&&ground?CROUCH:k('ShiftLeft','ShiftRight')?SPRINT:RUN;
+  push(wx,wz,wish,ground?wish:AIRCAP,ground?11:14,dt)}
+ const over=Math.hypot(vx,vz)/TOPSPEED;if(over>1){vx/=over;vz/=over}
+ // small steps so nothing is skipped through at speed. crouching in the air tucks your feet up
+ const n=Math.ceil(Math.hypot(vx,vz)*dt/.2)||1,tuck=ground?0:duck*.5;
+ for(let i=0;i<n;i++){const x=me3.x,z=me3.z,dx=vx*dt/n,dz=vz*dt/n;me3.y+=tuck;step(dx,dz);me3.y-=tuck;
+  if(Math.abs(me3.x-x)<Math.abs(dx)*.5)vx=0;if(Math.abs(me3.z-z)<Math.abs(dz)*.5)vz=0}
+ me3.vy-=25*dt;floor=carTop(me3.x,me3.z);me3.y+=me3.vy*dt;
+ if(me3.y<=floor){if(floor-me3.y>.6&&me3.vy<0)floor=me3.y=floor;me3.y=floor;me3.vy=away&&floor===1.04&&me3.vy<-6?-me3.vy*.45:0}}
+(function loop(now=0){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if($('intro'))return;const tv=$('tv').classList.contains('on'),cs=$('case').classList.contains('on')&&model;
  if((tv||cs||blocked())&&locked())document.exitPointerLock();
  $('cross').hidden=$('fwd').hidden=blocked();if(away&&seatN>=0&&!v.paused)$('cross').hidden=true;if(tv){$('act').hidden=true;if(crtOn)drawCrt();return}
  if(cs){$('act').hidden=true;if(!still&&drag===null)model.rotation.y+=.012;r3.render(s3,c3);return}
- const h=document.body.clientHeight,want=away?Math.min(devicePixelRatio,2):1;
+ const h=document.body.clientHeight,want=Math.min(away?devicePixelRatio:1,(away?1080:720)/h)*PS1.speed;
  if(ren.getPixelRatio()!==want){ren.setPixelRatio(want);ren.setSize(innerWidth,h)}
  if(roomTv){const k=(v.videoWidth/v.videoHeight||16/9)/(10/5.6);roomTv.scale.set(Math.min(1,k),Math.min(1,1/k),1)}
  if(built!==nUnits||land.userData.n!==cases.length){land.userData.n=cases.length;build()}
- if(!blocked())move(dt);cam.position.set(me3.x,seatN>=0?FL+2.7:EYE+me3.y,me3.z);cam.rotation.set(pitch,yaw,0);if(drive)cutscene(now);else if(riding){cam.position.set(CAR.x-3.6,FL+3.7,CAR.z-8.4);cam.lookAt(CAR.x+.2,FL+1.5,CAR.z-1.2)}cam.updateMatrixWorld();
+ if(!blocked())move(dt);cam.position.set(me3.x,seatN>=0?FL+2.7:EYE+me3.y-1.4*duck,me3.z);cam.userData.fov??=cam.fov;const fov=cam.userData.fov+(still||blocked()?0:Math.max(0,Math.min(10,Math.hypot(vx,vz)-RUN)));if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*.15;cam.updateProjectionMatrix()}cam.rotation.set(pitch,yaw,0);if(drive)cutscene(now);else if(riding){cam.position.set(CAR.x-3.6,FL+3.7,CAR.z-8.4);cam.lookAt(CAR.x+.2,FL+1.5,CAR.z-1.2)}cam.updateMatrixWorld();
  pals.forEach((q,id)=>drawPal(q,id,now));act=options();cushions.forEach((m,i)=>m.material.emissive.set(i===aimSeat?'#6b5a20':'#000000'));stock.children.forEach(m=>m.position.z+=((m===aimed?.45:0)-m.position.z)*.25);
- $('nextep').hidden=!away||blocked()||guest||!v.currentSrc||!upNext();$('prevep').hidden=!away||blocked()||guest||!v.currentSrc||!upPrev();$('ctrls').hidden=!away||blocked()||!(v.srcObject||v.currentSrc);$('act').hidden=!act||blocked();if(act)$('act').textContent=(act[1]?'E: ':'')+act[0];PS1.tick(now,away?v:null);PS1.render(ren,scene,cam,away?screenLayer:null)})();
+ $('nextep').hidden=!away||blocked()||guest||!v.currentSrc||!upNext();$('prevep').hidden=!away||blocked()||guest||!v.currentSrc||!upPrev();$('ctrls').hidden=!away||blocked()||!(v.srcObject||v.currentSrc);$('act').hidden=!act||blocked();if(act)$('act').textContent=(act[1]?'E: ':'')+act[0];PS1.tick(now,away?v:null);PS1.render(ren,scene,cam,away&&v.currentSrc?screenLayer:null)})();
 say('click to look around. WASD walks, E does things.');
 draw();document.fonts.ready.then(draw);
 try{const r=indexedDB.open('rewind',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id'});
