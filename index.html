@@ -866,6 +866,12 @@ function cutscene(now){const d=drive,{car}=d;d.at??=now-d.skip*1000;const t=(now
  cam.lookAt(d.look.clone().lerp(at(.6,1.8,-.8),step).lerp(at(3,1.9,-.7),duck).lerp(at(6,1.6,-.8),sit));
  if(t>3.6&&!d.done)arrive()}
 addEventListener('keydown',e=>{if(drive&&!drive.done&&['Space','Escape','Enter'].includes(e.code)){e.preventDefault();arrive()}});
+const PLATE='REWIND';
+function addPlates(car){const map=PS1.tex(128,64,k=>{k.fillStyle='#eee3c8';k.fillRect(0,0,128,64);k.strokeStyle=k.fillStyle='#202a66';k.lineWidth=4;k.strokeRect(3,3,122,58);k.textAlign='center';k.textBaseline='middle';k.font='bold 28px monospace';k.fillText(PLATE,64,35,112)});
+ car.updateMatrixWorld(true);const ray=new THREE.Raycaster();
+ // find the bodywork at each end so the plate sits on it
+ [[-1,1.34],[1,.93]].map(([end,y])=>{ray.set(new THREE.Vector3(end*8,y,0).add(car.position),new THREE.Vector3(-end,0,0));const hit=ray.intersectObject(car,true)[0];return[end,y,hit?Math.abs(hit.point.x-car.position.x):4.25]})
+ .forEach(([end,y,x])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.56,.28),new THREE.MeshBasicMaterial({map}));m.position.set(end*(x+.04),y,0);m.rotation.y=end*Math.PI/2;car.add(m)})}
 async function loadCar(){
  const raw=Uint8Array.from(atob($('carglb').textContent.trim()),c=>c.charCodeAt(0)),len=new DataView(raw.buffer).getUint32(12,true);
  const j=JSON.parse(new TextDecoder().decode(raw.subarray(20,20+len))),bin=20+len+8;
@@ -888,7 +894,7 @@ async function loadCar(){
  const size=new THREE.Box3().setFromObject(car).getSize(new THREE.Vector3());if(size.z>size.x)car.children.forEach(m=>m.geometry.rotateY(Math.PI/2));
  const box=new THREE.Box3().setFromObject(car),mid=box.getCenter(new THREE.Vector3()),k=8.5/(box.max.x-box.min.x);
  car.children.forEach(m=>m.geometry.translate(-mid.x,-box.min.y,-mid.z).scale(k,k,k));
- cutDoor(car);startEngine(car);PS1.car=car;PS1.blob(car,0,.03,0,4.5,2.2);car.position.set(CAR.x,FL,CAR.z);scene.add(car);PS1.carReady=true;built=-1}
+ cutDoor(car);startEngine(car);addPlates(car);PS1.car=car;PS1.blob(car,0,.03,0,4.5,2.2);car.position.set(CAR.x,FL,CAR.z);scene.add(car);PS1.carReady=true;built=-1}
 loadCar().catch(e=>console.error('car model failed to load',e));
 // friends: low-poly 3D models. h = holding a tape, w = which way they look
 const mypos=()=>({x:me3.x,y:me3.y,z:me3.z,n:(me.name||'friend').slice(0,20),a:me.av,s:seatN,k:peer&&!guest?1:0,r:riding?1:0,h:held&&tapes.includes(held)?1:0,w:+yaw.toFixed(2),c:duck>.5?1:0});
