@@ -183,7 +183,7 @@ footer{display:none!important}
 <footer><p id="msg" role="status">put some videos in!! they dont get uploaded anywhere</p></footer>
 <div id="case" role="dialog" aria-labelledby="casename"><div id="spin" aria-hidden="true" style="flex:none;cursor:grab;touch-action:none"></div><h2 id="casename" style="margin:0;text-align:center"></h2><div id="eps"></div><div class="row"><button id="fix">Wrong cover? Rename</button><button id="shut">Close case</button></div><div class="row" id="fixrow" hidden><input id="right" aria-label="Correct show or movie name" style="padding:8px;font:inherit"><button id="save">Find cover</button></div></div>
 <div id="pc" class="panel" role="dialog" aria-label="Computer" hidden style="width:min(92vw,720px);max-height:88vh;overflow:auto;z-index:45"><h2>computer</h2><div class="row"><input id="pcq" aria-label="Search YouTube or paste a link" placeholder="search YouTube or paste a link" style="flex:1;min-width:0"><button id="pcgo">go</button><button id="pcshut">close</button></div><p id="pcmsg" role="status"></p><div id="pcres" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px"></div><details id="pckeybox"><summary>YouTube API key (for browsing)</summary><div class="row"><input id="pckey" type="password" aria-label="YouTube API key"><button id="pcsave">save</button></div></details></div>
-<div id="wp" class="panel" role="dialog" aria-label="watch party" hidden><h2>watch party</h2><button id="host">start a party</button><p>or join a friend</p><div class="row"><input id="code" aria-label="Party code" placeholder="party code" size="12"><button id="join">join</button></div><label><input type="checkbox" id="boost"> boosted performance</label><p style="font-size:13px;text-align:center">get a temporary copy of each tape as it’s picked up, instead of streaming it</p><p id="wpinfo" role="status"></p><button id="wpshut">close</button></div>
+<div id="wp" class="panel" role="dialog" aria-label="watch party" hidden><h2>watch party</h2><button id="host">start a party</button><p>or join a friend</p><div class="row"><input id="code" aria-label="Party code" placeholder="party code" size="12"><button id="join">join</button></div><label><input type="checkbox" id="boost"> boosted performance</label><p style="font-size:13px;text-align:center">get a temporary copy of each tape as it’s picked up, instead of streaming it</p><p id="wpinfo" role="status"></p><button id="wpleave">leave party</button><button id="wpshut">close</button></div>
 <button id="gear" aria-label="Settings" title="Settings">⚙</button>
 <div id="settings" class="panel" role="dialog" aria-label="Settings" hidden><h2>settings</h2><details id="charbox" open><summary>character</summary><input id="me" aria-label="Your name" placeholder="your name"><div id="pick" class="row"></div></details><details><summary>tapes</summary><div id="tlist"></div></details><details><summary>posters</summary><div id="plist" style="display:flex;flex-direction:column;gap:8px"></div></details><small id="credits">covers: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> + Wikipedia<br>car: <a href="https://sketchfab.com/3d-models/subaru-legacy-b4-bm9-0a6a1b35bad848e4b6317b90f6dca9b7" target="_blank" rel="noopener">Subaru Legacy B4 (BM9)</a> by <a href="https://sketchfab.com/Car2022" target="_blank" rel="noopener">Mona x Supercars</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, restyled</small><button id="setshut">close</button></div>
 <button id="act" hidden></button><div id="fade"></div><div id="cross"></div><button id="prevep" hidden>P: previous episode</button><button id="nextep" hidden>N: next episode</button><button id="ctrls" hidden>F: player controls</button><button id="fwd" aria-label="Hold to walk forward">▲ walk</button>
@@ -596,16 +596,16 @@ function sharpen(call){const pc=call.peerConnection;if(!pc)return;
 function share(){if(!peer||guest)return;try{stream=(v.captureStream||v.mozCaptureStream).call(v)}catch(e){return tell('This browser can’t host. Try Chrome, Edge or Firefox.')}
  setTimeout(()=>friends.forEach(send),300)}
 v.addEventListener('playing',()=>{if(!guest&&peer&&v.dataset.sent!==v.src){v.dataset.sent=v.src;share()}});
-function leave(){ytClose();dropCopies();if(guest)dropShelf();if(riding)getOut();voiceOff();links.clear();voices.clear();$('vc').hidden=true;room=conn=null;peer?.destroy();peer=null;guest=false;showPosters(saved);stream=null;friends.clear();calls.clear();if(v.srcObject)v.srcObject=null;delete v.dataset.sent;tell('');['rew','next','del'].forEach(i=>$(i).hidden=false)}
+function leave(){stayIn(null);ytClose();dropCopies();if(guest)dropShelf();if(riding)getOut();voiceOff();links.clear();voices.clear();$('vc').hidden=true;room=conn=null;peer?.destroy();peer=null;guest=false;showPosters(saved);stream=null;friends.clear();calls.clear();if(v.srcObject)v.srcObject=null;delete v.dataset.sent;tell('');['rew','next','del'].forEach(i=>$(i).hidden=false)}
 const failed=()=>tell('Couldn’t connect. Check the code and your internet. Parties only work in the downloaded file.');
 const rand=()=>Math.random().toString(36).slice(2,12);
-function hostParty(code){if(!window.Peer)return failed();leave();room=code;$('vc').hidden=false;peer=new Peer('rewind-'+code);peer.on('error',e=>e.type==='unavailable-id'?tell('Someone is already hosting this group. Use join instead.'):failed());
- peer.on('open',()=>{tell('Party code: '+code+'. Send it to friends, then play a tape.');if(cur&&!v.paused)share()});
+function hostParty(code,tries=0){if(!window.Peer)return failed();leave();room=code;stayIn({code,role:'host'});$('vc').hidden=false;peer=new Peer('rewind-'+code);peer.on('error',e=>e.type==='unavailable-id'?tries>0?setTimeout(()=>{if(room===code)hostParty(code,tries-1)},3000):tell('Someone is already hosting this group. Use join instead.'):failed());
+ peer.on('open',()=>{resumeVideo();tell('Party code: '+code+'. Send it to friends, then play a tape.');if(cur&&!v.paused)share()});
  peer.on('call',ring);peer.on('connection',c=>{links.set(c.peer,c);c.on('open',()=>{c.send({roster:[...voices]});c.send({posters:saved});sendShelf(c);sendStack(c)});c.on('close',()=>{links.delete(c.peer);if(voices.delete(c.peer))roster()});c.on('data',d=>hear(c,d));c.on('open',()=>{friends.add(c.peer);send(c.peer);tell('Party code: '+code+'. Friends here: '+friends.size)});
   c.on('close',()=>{friends.delete(c.peer);tell('Party code: '+code+'. Friends here: '+friends.size)})})};
 $('host').onclick=()=>{hostParty(rand().slice(0,6))};$('join').onclick=()=>{joinParty($('code').value)};
 $('wpbtn').onclick=()=>$('wp').hidden=false;$('wpshut').onclick=()=>$('wp').hidden=true;
-function joinParty(raw){const code=raw.trim().toLowerCase();if(!code||!window.Peer)return failed();leave();room=code;$('vc').hidden=false;v.pause();v.removeAttribute('src');cur=null;guest=true;if(away)travel(false);
+function joinParty(raw,stay){const code=raw.trim().toLowerCase();if(!code||!window.Peer)return failed();leave();room=code;stayIn({code,role:'guest'});$('vc').hidden=false;v.pause();v.removeAttribute('src');cur=null;guest=true;if(away&&!stay)travel(false);
  ['rew','next','del'].forEach(i=>$(i).hidden=true);$('now').textContent='Watch party';peer=new Peer();peer.on('error',failed);peer.on('connection',getFile);
  peer.on('open',()=>{const c=peer.connect('rewind-'+code);conn=c;c.on('data',d=>hear(c,d));c.on('open',()=>{c.send({boost});tell('You’re in. Waiting for the host to press play.')});c.on('close',()=>{dropCopies();dropShelf();showPosters(saved);tell('The host left the party.')})});
  peer.on('call',call=>{if(call.metadata&&call.metadata.voice)return ring(call);call.answer();call.on('stream',st=>{if(v.srcObject===st)return;v.srcObject=st;if(!away)$('tv').classList.add('on');tell('Watching with the host.');v.play().catch(()=>{v.muted=true;v.play().then(()=>tell('Unmute the video to hear it.'))})})})}
@@ -630,6 +630,7 @@ const ytParse=u=>{const m=u.trim().match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live
 const ytLoad=()=>ytApi??=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const x=document.createElement('script');x.src='https://www.youtube.com/iframe_api';x.onerror=()=>{ytApi=null;x.remove();no()};document.head.append(x)});
 const ytTell=m=>ytBox?ytBox.querySelector('p').textContent=m:tell(m);
 let ytFull=false;
+let ytResume=0;
 function ytClose(){ytFull=false;yt?.destroy();ytBox?.remove();yt=ytBox=ytState=null;ytId='';ytReady=false;ytSkip=''}
 function ytSend(){if(guest||!peer||!ytReady)return;const st=yt.getPlayerState();if(st===3)return;
  const msg={yt:{id:ytId,t:yt.getCurrentTime(),paused:st!==1,rate:yt.getPlaybackRate()}};links.forEach(c=>c.open&&c.send(msg))}
@@ -647,7 +648,7 @@ async function ytOpen(id){ytClose();ytId=id;v.pause();$('tv').classList.remove('
  if(box!==ytBox)return;
  yt=new YT.Player(box.firstChild.firstChild,{width:'100%',height:'100%',videoId:id,
   playerVars:{autoplay:1,playsinline:1,rel:0,controls:guest?0:1,disablekb:guest?1:0},
-  events:{onReady:()=>{if(box!==ytBox)return;ytReady=true;if(!guest)return yt.playVideo();ytApply();
+  events:{onReady:()=>{if(box!==ytBox)return;ytReady=true;if(!guest){if(ytResume){yt.seekTo(ytResume,true);ytResume=0}return yt.playVideo()}ytApply();
     setTimeout(()=>{if(box!==ytBox||!ytState||ytState.paused||yt.getPlayerState()===1)return;yt.mute();yt.playVideo();snd_.hidden=false},1500)},
    onStateChange:ytSend,onPlaybackRateChange:ytSend,
    onError:e=>ytTell(e.data===153?'YouTube won’t play from a file opened off your computer. Open this page from a web address.':e.data===101||e.data===150?'This video’s owner doesn’t allow it to be embedded. Try another.':'YouTube couldn’t play that video (error '+e.data+').')}})}
@@ -851,23 +852,19 @@ const inParty=()=>!!(guest&&conn&&conn.open),hostHome=()=>[...pals.values()].som
 function waitInCar(){riding=true;keys.clear();fwd=false;me3.x=CAR.x-1.2+Math.random()*2.4;me3.z=CAR.z+.6;me3.y=me3.vy=0;say('waiting for the host. press E to get out.')}
 function getOut(){riding=false;me3.x=CAR.x;me3.z=CAR.z+3;me3.y=me3.vy=0;yaw=pitch=0}
 function getIn(seated){const car=PS1.car;if(drive)return;if(!guest&&peer)links.forEach(c=>c.open&&c.send({drive:true}));if(!car||still)return travel(true);
- const l=look(me.av),rig=makeFriend(l);rig.root.scale.setScalar(.8);rig.root.add(PS1.blob(rig.root,0,.04,0,.75));car.add(rig.root);keys.clear();fwd=false;drive={rig,car,at:null,skip:seated===true?4.15:0}}
-function arrive(){const{rig,car}=drive;car.remove(rig.root);rig.root.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}});travel(true);
- // keep the shot until the screen has faded out, then park the car again
- drive.done=true;setTimeout(()=>{car.position.x=CAR.x;car.userData.door.rotation.y=0;drive=null},520)}
-function cutscene(now){const d=drive,{rig,car}=d;d.at??=now-d.skip*1000;const t=(now-d.at)/1000,ease=(a,b)=>{const k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k*k*(3-2*k)},walk=ease(0,1.6),inn=ease(2.3,3.5),open=ease(1.6,2.2)-ease(3.6,4.1),go=ease(4.4,6.2);
- car.userData.door.rotation.y=-1.15*open;
- if(!d.done){const x=-2.6+2.4*walk+.55*inn,z=-4.6+2.2*walk+1.6*inn;rig.root.position.set(x,inn*(.65-1.4*.8),z);
-  rig.root.rotation.y=Math.atan2(2.4,2.2)*(1-ease(1.4,1.8))+(Math.PI/2)*ease(2.2,3);rig.root.children.at(-1).visible=inn<.3;rig.root.visible=t<4.15;
-  poseFriend(rig,{t:now,p:walk*4.2,walk:t<1.55,sit:inn>.45,talk:false,carry:false});
-  // duck through the door, then settle. whatever is on their head stays under the roof
-  const duck=ease(1.9,2.4),low=ease(2.9,3.6);rig.chest.rotation.x+=.75*duck-.6*low;rig.head.rotation.x+=.25*duck-.25*low;
-  rig.root.scale.setScalar(.8);car.updateMatrixWorld(true);const top=new THREE.Box3().setFromObject(rig.body).max.y-car.position.y,base=rig.root.position.y,max=4.5-2.1*duck;
-  if(top>max)rig.root.scale.y=.8*(max-base)/(top-base);
-  if(t>1.55&&t<2.3)rig.arms[1].s.rotation.x=-1.3*Math.sin((t-1.55)/.75*Math.PI)}
- car.position.x=CAR.x+go*go*14;
- const c=car.position;cam.position.set(CAR.x-3.6,FL+3.7,CAR.z-8.4);cam.lookAt(CAR.x+.2+(c.x-CAR.x)*.5,FL+1.5,CAR.z-1.2);
- if(t>5.6&&!d.done)arrive()}
+ keys.clear();fwd=false;drive={car,at:null,from:cam.position.clone(),look:cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(3).add(cam.position),skip:seated===true?2.6:0}}
+const showGlass=(car,on)=>car.traverse(o=>{if(o.material?.userData.glass)o.material.visible=on});
+function arrive(){travel(true);
+ // hold the view from the seat until the screen has faded out
+ drive.done=true;setTimeout(()=>{showGlass(drive.car,true);drive.car.userData.door.rotation.y=0;drive=null},520)}
+function cutscene(now){const d=drive,{car}=d;d.at??=now-d.skip*1000;const t=(now-d.at)/1000,ease=(a,b)=>{const k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k*k*(3-2*k)},at=(x,y,z)=>new THREE.Vector3(CAR.x+x,FL+y,CAR.z+z);
+ const step=ease(0,.9),duck=ease(1.3,1.9),sit=ease(1.9,2.6);
+ car.userData.door.rotation.y=-1.15*(ease(.5,1.1)-ease(2.7,3.2));
+ showGlass(car,duck<.5);
+ // your own eyes: walk up to the door, duck under the roof, settle into the seat and face forward
+ cam.position.copy(d.from).lerp(at(.2,3.2,-3.8),step).lerp(at(.5,2.2,-2),duck).lerp(at(.1,2.15,-.8),sit);
+ cam.lookAt(d.look.clone().lerp(at(.6,1.8,-.8),step).lerp(at(3,1.9,-.7),duck).lerp(at(6,1.6,-.8),sit));
+ if(t>3.6&&!d.done)arrive()}
 addEventListener('keydown',e=>{if(drive&&!drive.done&&['Space','Escape','Enter'].includes(e.code)){e.preventDefault();arrive()}});
 async function loadCar(){
  const raw=Uint8Array.from(atob($('carglb').textContent.trim()),c=>c.charCodeAt(0)),len=new DataView(raw.buffer).getUint32(12,true);
@@ -884,7 +881,7 @@ async function loadCar(){
    const mt=j.materials[p.material]||{},pbr=mt.pbrMetallicRoughness||{},glass=mt.name==='Glass';let map=null;
    if(pbr.baseColorTexture&&!glass){map=PS1.tex(256,256,k=>{k.drawImage(images[j.textures[pbr.baseColorTexture.index].source],0,0,256,256);if([1,2,4].includes(p.material))paintOver(k,p.material)},true);map.flipY=false}
    const col=glass?'#3d5866':map?'#ffffff':'#'+new THREE.Color(...(pbr.baseColorFactor||[1,1,1]).slice(0,3)).getHexString();
-   car.add(new THREE.Mesh(g,PS1.mat(col,{unlit:[1,2,4].includes(p.material)?.5:0,map,cut:mt.alphaMode==='BLEND'&&!glass,side:THREE.DoubleSide})))}
+   car.add(new THREE.Mesh(g,PS1.mat(col,{unlit:[1,2,4].includes(p.material)?.5:0,map,cut:mt.alphaMode==='BLEND'&&!glass,side:THREE.DoubleSide})));car.children.at(-1).material.userData.glass=glass}
   (d.children||[]).forEach(c=>walk(c,m))};
  j.scenes[j.scene||0].nodes.forEach(n=>walk(n,new THREE.Matrix4()));
  // lay it along x, 8.5 units long (to scale with the characters), wheels on the ground
@@ -983,7 +980,7 @@ ytPlace();
 const blocked=()=>!!$('intro')||!!drive||['tv','case'].some(i=>$(i).classList.contains('on'))||['settings','wp','pc'].some(i=>!$(i).hidden)||(!!ytBox&&ytFull);
 $('ctrls').onclick=()=>{if(ytBox){ytFull=true;document.exitPointerLock?.();return}$('tv').classList.add('on');wake()};
 $('act').onclick=()=>{if(act&&act[1]&&!blocked())act[1]()};
-{let seen=false;try{seen=localStorage.getItem('rewind-seen2')==='1'}catch(e){}
+{const seen=true; // opening screen switched off
  if(seen)$('intro').remove();else{$('enter').onclick=()=>{try{localStorage.setItem('rewind-seen2','1')}catch(e){}$('intro')?.remove()};$('enter').focus();
   // typewriter. the unwritten part is there but invisible, so lines don't shift as they fill in
   const lines=[...$('intro').children].filter(el=>el.id!=='enter').map(el=>{el.style.whiteSpace='pre-line';const text=el.innerHTML.replace('<br>','\n'),done=document.createTextNode(''),rest=document.createElement('i');rest.textContent=text;el.replaceChildren(done,rest);return{text,done,rest}});
@@ -1047,6 +1044,26 @@ function move(dt){if(riding){vx=vz=0;return}const k=(...c)=>c.some(x=>keys.has(x
   if(Math.abs(me3.x-x)<Math.abs(dx)*.5)vx=0;if(Math.abs(me3.z-z)<Math.abs(dz)*.5)vz=0}
  me3.vy-=25*dt;floor=carTop(me3.x,me3.z);me3.y+=me3.vy*dt;
  if(me3.y<=floor){if(floor-me3.y>.6&&me3.vy<0)floor=me3.y=floor;me3.y=floor;me3.vy=away&&floor===1.04&&me3.vy<-6?-me3.vy*.45:0}}
+// ==== remember where you were and which party you're in, across refreshes ====
+// sessionStorage lasts through a refresh and ends when the tab closes, so closing the tab counts as leaving
+function stayIn(p){try{p?sessionStorage.setItem('rewind-party',JSON.stringify(p)):sessionStorage.removeItem('rewind-party')}catch(e){}}
+const myParty=()=>{try{return JSON.parse(sessionStorage.getItem('rewind-party'))}catch(e){return null}};
+let spot=null;try{spot=JSON.parse(localStorage.getItem('rewind-spot'))}catch(e){}
+if(spot&&[spot.x,spot.z,spot.yaw,spot.pitch].every(Number.isFinite)){away=!!spot.away;me3.x=spot.x;me3.z=spot.z;yaw=spot.yaw;pitch=spot.pitch;seatN=Number.isInteger(spot.seat)&&SEATS[spot.seat]?spot.seat:-1}
+let pendingVideo=spot?.yt||null;
+function resumeVideo(){const p=pendingVideo;pendingVideo=null;if(p&&!guest&&/^[\w-]{11}$/.test(p.id)){ytResume=+p.t||0;ytOpen(p.id)}}
+function saveSpot(){const video=ytId&&!guest?{id:ytId,t:ytReady?yt.getCurrentTime():ytResume}:pendingVideo;
+ const here=drive?{away:true,x:HX,z:1.4,yaw:Math.PI,pitch:0,seat:-1}:{away,x:me3.x,z:me3.z,yaw,pitch,seat:seatN};
+ try{localStorage.setItem('rewind-spot',JSON.stringify({...here,yt:video}))}catch(e){}}
+setInterval(saveSpot,1000);
+addEventListener('pagehide',()=>{saveSpot();peer?.destroy()});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+let lost=0;
+setInterval(()=>{const p=myParty();if(p?.role!=='guest'||conn?.open)return lost=0;
+ lost||=Date.now();if(Date.now()-lost>180000){leave();return tell('Nobody’s hosting any more, so the party has ended.')}
+ joinParty(p.code,true)},8000);
+$('wpleave').onclick=()=>{leave();$('wp').hidden=true;say('you left the party.')};
+{const p=myParty();if(p?.role==='host')hostParty(p.code,20);else if(p?.role==='guest')joinParty(p.code,true);else resumeVideo()}
 (function loop(now=0){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if($('intro'))return;const tv=$('tv').classList.contains('on'),cs=$('case').classList.contains('on')&&model;
  if((tv||cs||blocked())&&locked())document.exitPointerLock();
  $('cross').hidden=$('fwd').hidden=blocked();if(away&&seatN>=0&&!v.paused)$('cross').hidden=true;if(tv){$('act').hidden=true;if(crtOn)drawCrt();return}
